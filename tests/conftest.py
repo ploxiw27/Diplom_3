@@ -14,21 +14,26 @@ from helpers.User import *
 from helpers.urls import *
 from helpers.urls import Endpoints
 
-
+def pytest_addoption(parser):
+    parser.addoption("--browser", action="store", default="chrome", help="Browser to use for testing")
 # Фикстура запускает браузеры Chrome, Firefox и закрывает их завершению теста
-@pytest.fixture(params=["chrome", "firefox"])
+@pytest.fixture
 def driver(request):
-    global driver
-    if request.param == "chrome":
+    browser = request.config.getoption("--browser")
+    driver = None
+    if browser == "chrome":
         driver = webdriver.Chrome()
-        driver.set_window_size(1920, 1080)
-        driver.get(URL_MAIN_PAGE)
-    elif request.param == "firefox":
+    elif browser == "firefox":
         driver = webdriver.Firefox()
-        driver.set_window_size(1920, 1080)
-        driver.get(URL_MAIN_PAGE)
+    else:
+        raise ValueError(f"Unsupported browser: {browser}")
+
+    driver.set_window_size(1920, 1080)
+    driver.get(URL_MAIN_PAGE)
+
     yield driver
-    driver.quit()
+    driver.quit()  # Закрыть браузер после завершения теста
+
 
 # Фикстура генерации данных пользователя
 @pytest.fixture(scope='function')
